@@ -126,10 +126,10 @@ Blender downloads:
 
 3. Launch ComfyUI — on first run the SAM 3D Body weights (~1.5 GB) auto-download from `jetjodh/sam-3d-body-dinov3` into `<ComfyUI>/models/sam3dbody/`.
 
-> If you hit `AttributeError: 'WindowsPath' object has no attribute 'is_junction'` on Python 3.11, another `comfy-env`-using custom node has pulled in a version of `comfy-env` too new for Python 3.11. Find that other custom node and pin its `requirements.txt` to:
+> If you hit `AttributeError: 'WindowsPath' object has no attribute 'is_junction'` on Python 3.11, another `comfy-env`-using custom node has pulled in a version of `comfy-env` too new for Python 3.11. Find that other custom node and pin its `requirements.txt` to the line below. 0.1.75 is no longer on PyPI, so it comes from GitHub (git is required):
 >
 > ```
-> comfy-env==0.1.75
+> comfy-env @ git+https://github.com/PozzettiAndrea/comfy-env@0182b432913b84f621234dbe0dd48923d7457188
 > ```
 
 ## License

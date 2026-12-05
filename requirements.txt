@@ -11,7 +11,10 @@
 # on Python 3.12+. ComfyUI's bundled venv ships Python 3.11 so that call
 # raises AttributeError and aborts node loading. 0.1.75 is the last
 # release without the offending check.
-comfy-env==0.1.75
+#
+# 0.1.x is no longer on PyPI (only 0.3.0+ is), so 0.1.75 is installed from
+# its source on GitHub: commit 0182b43 is the "0.1.75" version bump. Needs git.
+comfy-env @ git+https://github.com/PozzettiAndrea/comfy-env@0182b432913b84f621234dbe0dd48923d7457188
 comfy-3d-viewers==0.2.33
 msvc-runtime; sys_platform == "win32"
 

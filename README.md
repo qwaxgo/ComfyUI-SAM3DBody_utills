@@ -128,7 +128,8 @@ Blender ダウンロード先:
 ※python3.11系でAttributeError: 'WindowsPath' object has no attribute 'is_junction'
 というエラーが出てくる場合は、他のcomfy-envを使ったカスタムノードで、comfy-envのバージョンがpython3.11には新しすぎる為起きています。
 他のcomfy-envを使ったカスタムノードを見つけだし、そのrequirements.txtを以下に書き換えて下さい。
-comfy-env==0.1.75
+（0.1.75 は PyPI から消えたため、GitHub から入れます。git が必要です）
+comfy-env @ git+https://github.com/PozzettiAndrea/comfy-env@0182b432913b84f621234dbe0dd48923d7457188
 
 ## License
 
