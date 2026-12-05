@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import os
 import platform
 import shutil
@@ -433,9 +434,38 @@ def _patched_install_via_pixi(cfg, node_dir, log, dry_run, is_root=True):
         shutil.rmtree(node_dir / ".pixi", ignore_errors=True)
 
 
+_original_config_to_pixi_dict = None
+
+
+def _patched_config_to_pixi_dict(cfg, node_dir, log=print):
+    # Wraps comfy_env.packages.toml_generator.config_to_pixi_dict, which writes the
+    # torch/torchvision pins into pixi.toml with its own torchvision_map (2.4 / 2.8 only).
+    # On cu130 that pinned torch==2.9.* next to torchvision==0.23.*, which pixi cannot
+    # solve, so `pixi install` failed before _patched_install_via_pixi got that far.
+    # Re-pin torchvision from the torch pin with _TORCH_TORCHVISION_MAP; the rest is untouched.
+    pixi_data = _original_config_to_pixi_dict(cfg, node_dir, log)
+    pypi_deps = pixi_data.get("pypi-dependencies", {})
+    torch_pin = pypi_deps.get("torch")
+    if "torchvision" in pypi_deps and isinstance(torch_pin, str) and torch_pin.startswith("=="):
+        torchvision_version = _TORCH_TORCHVISION_MAP.get(torch_pin[2:].rstrip(".*"))
+        if torchvision_version:
+            pypi_deps["torchvision"] = f"=={torchvision_version}.*"
+    return pixi_data
+
+
 def _apply_comfy_env_patches() -> None:
-    import comfy_env.install as ce_install
+    global _original_config_to_pixi_dict
+    # `import comfy_env.install as ce_install` binds the install() *function*, not the
+    # module: comfy_env/__init__.py re-exports install() under the same name, which
+    # shadows the submodule attribute. Setting _install_via_pixi on the function had no
+    # effect, so take the module object itself; install() looks _install_via_pixi up there.
+    ce_install = importlib.import_module("comfy_env.install")
     ce_install._install_via_pixi = _patched_install_via_pixi
+
+    toml_generator = importlib.import_module("comfy_env.packages.toml_generator")
+    if _original_config_to_pixi_dict is None:
+        _original_config_to_pixi_dict = toml_generator.config_to_pixi_dict
+    toml_generator.config_to_pixi_dict = _patched_config_to_pixi_dict
 
 
 def main() -> None:
